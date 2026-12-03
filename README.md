@@ -52,7 +52,16 @@ can always finish.
 Historical facts are linked to the University of Minnesota, Pro Football Hall of
 Fame, Vikings coaching history, Basketball Reference, and referenced team/season
 histories. Lakers questions distinguish the two seasons surrounding 1967.
-No team logos, player photos, or copied question-bank text are included.
+Team logos are embedded in the HTML, so they work offline without requests to
+third-party servers. Sources: ESPN's public CDN for the
+[Golden Gophers](https://a.espncdn.com/i/teamlogos/ncaa/500/135.png),
+[Timberwolves](https://a.espncdn.com/i/teamlogos/nba/500/min.png),
+[Vikings](https://a.espncdn.com/i/teamlogos/nfl/500/min.png), and
+[Lakers](https://a.espncdn.com/i/teamlogos/nba/500/lal.png).
+Team marks belong to their respective owners and identify the quiz's subjects;
+no affiliation or endorsement is implied. The Lakers tile uses their modern
+identification mark; its trivia still focuses on 1966-68.
+No player photos or copied question-bank text are included.
 This is an unofficial fan-made game, not affiliated with any team or league.
 
 ## Publishing
