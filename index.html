@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b11f4b">
+  <meta name="description" content="Hey Bob! A big-button sports trivia game featuring the Gophers, Timberwolves, Vikings, and Lakers circa 1967.">
+  <title>Bob's Sports Quiz</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; height: 100vh; height: 100dvh; padding: 20px;
+      background: var(--cp-bg); color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    button, a { -webkit-tap-highlight-color: var(--cp-highlight); }
+    button { font: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .app { max-width: 920px; height: 100%; margin: auto; display: flex; flex-direction: column; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 750; }
+    .mark { width: 40px; height: 40px; color: var(--cp-accent); }
+    .eyebrow, .edition { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--cp-text-muted); }
+    main { flex: 1; min-height: 0; display: flex; }
+    .panel { width: 100%; border: 1px solid var(--cp-border); background: var(--cp-surface); border-radius: 16px; padding: clamp(20px, 4vw, 40px); }
+    .welcome, .results { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(12px, 2.5vh, 24px); }
+    .hero-mark { width: 76px; height: 76px; padding: 16px; border-radius: 50%; color: var(--cp-accent); background: var(--cp-accent-soft); }
+    h1 { font-size: clamp(36px, 6vw, 64px); letter-spacing: -.05em; line-height: 1.05; margin: 0; }
+    .accent { color: var(--cp-accent); }
+    .lead { font-size: clamp(17px, 2.5vw, 21px); color: var(--cp-text-muted); max-width: 540px; line-height: 1.5; margin: 0; }
+    .teams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 640px; }
+    .team { background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); padding: 12px 8px; border-radius: 10px; font-weight: 700; font-size: 15px; }
+    .team small { display: block; font-size: 12px; color: var(--cp-text-muted); font-weight: 400; margin-top: 4px; }
+    .primary { min-height: 60px; padding: 12px 32px; border-radius: 10px; border: 2px solid var(--cp-accent); background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 750; font-size: 21px; }
+    .primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+    .fine { margin: 0; font-size: 14px; color: var(--cp-text-muted); line-height: 1.4; }
+    .game { display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+    .scoreboard { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--cp-border); }
+    .scoreboard strong { font-size: 25px; }
+    .scoreboard span { color: var(--cp-text-muted); font-size: 14px; }
+    .pills { display: flex; gap: 8px; }
+    .pill { font-size: 14px; padding: 8px 12px; border-radius: 10px; background: var(--cp-surface-soft); white-space: nowrap; }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--cp-text-muted); }
+    progress { width: 100%; height: 6px; border: 0; border-radius: 10px; accent-color: var(--cp-accent); display: block; margin-top: 8px; background: var(--cp-border); }
+    progress::-webkit-progress-bar { background: var(--cp-border); border-radius: 10px; }
+    progress::-webkit-progress-value { background: var(--cp-accent); border-radius: 10px; }
+    .question-block { display: flex; flex-direction: column; gap: 8px; }
+    .category { font-size: 13px; font-weight: 750; color: var(--cp-accent); text-transform: uppercase; letter-spacing: .1em; }
+    h2 { font-size: clamp(23px, 3.5vw, 32px); line-height: 1.2; letter-spacing: -.025em; margin: 0; }
+    h2:focus { outline: none; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .answer { min-height: 76px; display: flex; align-items: center; text-align: left; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 2px solid var(--cp-border); background: var(--cp-bg-elevated); color: var(--cp-text); font-size: 20px; font-weight: 650; line-height: 1.2; }
+    .answer:hover:not(:disabled) { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct { border-color: var(--cp-success); background: var(--cp-surface-soft); }
+    .answer.wrong { border-color: var(--cp-danger); }
+    .answer > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+    .letter { flex: 0 0 30px; text-align: center; font: 700 15px Consolas, "Courier New", Courier, monospace; color: var(--cp-text-muted); }
+    .feedback { min-height: 68px; font-size: 16px; line-height: 1.4; }
+    .feedback p { margin: 0; }
+    .feedback a { color: var(--cp-link); font-size: 14px; display: inline-block; padding: 4px 0; }
+    .game-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .game-footer .primary { min-width: 200px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+    .stat { border: 1px solid var(--cp-border); background: var(--cp-bg-elevated); border-radius: 10px; padding: 16px 8px; }
+    .stat strong { display: block; font-size: 32px; color: var(--cp-accent); }
+    .stat span { font-size: 14px; color: var(--cp-text-muted); }
+    footer { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--cp-text-muted); }
+    footer a { color: var(--cp-text-muted); }
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .app { gap: 10px; }
+      .edition { display: none; }
+      .panel { padding: 20px; }
+      .teams { grid-template-columns: 1fr 1fr; }
+      .team { padding: 10px 6px; }
+      .game { gap: 12px; }
+      .answer { min-height: 72px; font-size: 18px; padding: 10px; gap: 4px; }
+      .letter { flex-basis: 22px; }
+      .pills { gap: 4px; }
+      .pill { padding: 6px 8px; font-size: 12px; }
+      .game-footer .fine { display: none; }
+      .game-footer .primary, .welcome .primary, .results .primary { width: 100%; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .feedback { min-height: 88px; font-size: 15px; }
+      footer { font-size: 10px; }
+    }
+    @media (max-height: 700px) {
+      body { padding: 10px; }
+      .app { gap: 8px; }
+      .panel { padding: 16px; }
+      .welcome, .results { gap: 12px; }
+      .hero-mark { width: 48px; height: 48px; padding: 8px; }
+      .game { gap: 10px; }
+      .scoreboard { padding-bottom: 8px; }
+      .answer { min-height: 60px; }
+      .primary { min-height: 52px; font-size: 19px; }
+      .stat { padding: 10px; }
+    }
+    @media (max-height: 480px) and (min-width: 560px) {
+      body { padding: 8px; }
+      header .mark { width: 24px; height: 24px; }
+      header .brand { font-size: 15px; }
+      footer, .hero-mark, .welcome > .eyebrow, .results > .eyebrow { display: none; }
+      .panel { padding: 12px 20px; }
+      .welcome, .results { gap: 8px; }
+      h1 { font-size: 32px; }
+      .lead { font-size: 16px; line-height: 1.25; max-width: 680px; }
+      .team { padding: 6px; font-size: 14px; }
+      .game { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; align-content: center; }
+      .scoreboard, .progress-area { grid-column: 1 / -1; }
+      .scoreboard { padding: 0; border: 0; }
+      .scoreboard strong { font-size: 20px; }
+      .pill { padding: 4px 8px; }
+      .question-block { grid-column: 1; grid-row: 3; justify-content: center; }
+      h2 { font-size: 22px; }
+      .answers { grid-column: 2; grid-row: 3 / 5; gap: 8px; align-content: center; }
+      .answer { min-height: 54px; font-size: 16px; padding: 6px; gap: 2px; }
+      .letter { flex-basis: 18px; }
+      .feedback { grid-column: 1; grid-row: 4; min-height: 60px; font-size: 14px; }
+      .game-footer { grid-column: 1 / -1; }
+      .primary { min-height: 44px; padding: 8px 20px; font-size: 17px; }
+      .stats .stat strong { font-size: 24px; }
+    }
+    @media (max-height: 620px) and (max-width: 559px) {
+      header .mark { width: 28px; height: 28px; }
+      header .brand { font-size: 16px; }
+      footer, .hero-mark, .welcome > .eyebrow { display: none; }
+      .welcome, .results { gap: 10px; }
+      .welcome h1 { font-size: 36px; }
+      .lead { font-size: 16px; line-height: 1.3; }
+      .team { padding: 8px 4px; font-size: 14px; }
+      .panel { padding: 12px; }
+      .game { gap: 6px; }
+      .scoreboard { padding-bottom: 4px; }
+      .scoreboard strong { font-size: 22px; }
+      .question-block { gap: 4px; }
+      h2 { font-size: 21px; line-height: 1.15; }
+      .category { font-size: 11px; }
+      .answers { gap: 8px; }
+      .answer { min-height: 54px; font-size: 16px; padding: 8px 6px; }
+      .feedback { min-height: 64px; font-size: 14px; line-height: 1.25; }
+      .feedback a { font-size: 13px; }
+      .primary { min-height: 48px; }
+    }
+    @media (max-height: 350px) and (min-width: 560px) {
+      header { display: none; }
+      .app { gap: 0; }
+      .panel { padding: 8px 12px; }
+      .game { gap: 4px 12px; }
+      .feedback { font-size: 13px; line-height: 1.25; }
+      h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M4 24h40M24 4v40M10 10c18 3 25 10 28 28M38 10C20 13 13 20 10 38"/></svg>
+        <span>Bob's Sports Quiz</span>
+      </div>
+      <span class="edition">The hometown &amp; hardwood edition</span>
+    </header>
+    <main>
+      <section id="welcome" class="panel welcome" aria-labelledby="welcome-title">
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 6h20v12a10 10 0 0 1-20 0ZM24 28v10m-9 4h18M14 10H6v6a10 10 0 0 0 10 10m18-16h8v6a10 10 0 0 1-10 10"/></svg>
+        </div>
+        <span class="eyebrow">A little home-court advantage</span>
+        <h1 id="welcome-title">Hey Bob.<br><span class="accent">You're up!</span></h1>
+        <p class="lead">Your teams. Your legends. A dozen questions.<br>Let's put that sports knowledge on the scoreboard.</p>
+        <div class="teams">
+          <div class="team">Golden Gophers<small>Minnesota basketball</small></div>
+          <div class="team">Timberwolves<small>From KG to today</small></div>
+          <div class="team">Vikings<small>Skol, Bob!</small></div>
+          <div class="team">Lakers<small>Back to 1967</small></div>
+        </div>
+        <button id="start" class="primary">Let's play, Bob &rarr;</button>
+        <p class="fine">12 questions &middot; No timer &middot; Gets harder as you go<br>Take your time. There's no rush.</p>
+      </section>
+      <section id="game" class="panel game" aria-label="Sports trivia round" hidden>
+        <div class="scoreboard">
+          <div><span>Score </span><strong id="score">0</strong></div>
+          <div class="pills"><div id="difficulty" class="pill"></div><div id="streak" class="pill"></div></div>
+        </div>
+        <div class="progress-area">
+          <div class="progress-label"><span id="question-number"></span><span id="points"></span></div>
+          <progress id="progress" value="0" max="12" aria-label="Questions answered"></progress>
+        </div>
+        <div class="question-block">
+          <span id="category" class="category"></span>
+          <h2 id="question" tabindex="-1"></h2>
+        </div>
+        <div id="answers" class="answers" role="group" aria-labelledby="question"></div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="game-footer">
+          <p class="fine">Choose an answer.<br>Keyboard: 1&ndash;4, then Enter to continue.</p>
+          <button id="next" class="primary" hidden>Next question &rarr;</button>
+        </div>
+      </section>
+      <section id="results" class="panel results" aria-labelledby="result-title" hidden>
+        <span class="eyebrow">That's the final buzzer</span>
+        <h1 id="result-title" tabindex="-1">Nice game, Bob!</h1>
+        <p id="result-message" class="lead"></p>
+        <div class="stats">
+          <div class="stat"><strong id="total-score"></strong><span>Total points</span></div>
+          <div class="stat"><strong id="total-correct"></strong><span>Correct answers</span></div>
+          <div class="stat"><strong id="best-streak"></strong><span>Best streak</span></div>
+          <div class="stat"><strong id="peak"></strong><span>Peak difficulty</span></div>
+        </div>
+        <button id="replay" class="primary">One more round &rarr;</button>
+        <p class="fine">New shuffle. Same home-court advantage.</p>
+      </section>
+    </main>
+    <footer><span>Made for Bob. Played at your pace.</span><a href="https://github.com/NickConstantine/sports-quiz" target="_blank" rel="noopener noreferrer">About this quiz &nearr;</a></footer>
+  </div>
+  <noscript>Please enable JavaScript to play Bob's Sports Quiz.</noscript>
+  <script id="quiz-engine">
+    "use strict";
+    const SportsQuiz = (() => {
+      const sources = {
+        gophers: "https://gophersports.com/sports/2018/5/21/facilities-williams-arena-html.aspx",
+        draft: "https://www.basketball-reference.com/draft/NBA_1978.html",
+        gophersHistory: "https://en.wikipedia.org/wiki/Minnesota_Golden_Gophers_men%27s_basketball",
+        wolves: "https://en.wikipedia.org/wiki/Minnesota_Timberwolves",
+        vikings: "https://www.profootballhof.com/teams/minnesota-vikings/team-history",
+        coaches: "https://www.vikings.com/history/coaching-history",
+        page: "https://www.profootballhof.com/players/alan-page",
+        lakers67: "https://en.wikipedia.org/wiki/1966%E2%80%9367_Los_Angeles_Lakers_season",
+        lakers68: "https://en.wikipedia.org/wiki/1967%E2%80%9368_Los_Angeles_Lakers_season"
+      };
+      // The first choice is the answer in the bank; presentation shuffles all four.
+      const rows = [
+        ["gophers", 0, "What is Williams Arena affectionately called?", ["The Barn", "The Garden", "The Palace", "The Pit"], "The Gophers' longtime home is known as The Barn.", "gophers"],
+        ["gophers", 0, "Which university do the Golden Gophers represent?", ["Minnesota", "Michigan", "Wisconsin", "Iowa"], "The Golden Gophers represent the University of Minnesota.", "gophersHistory"],
+        ["gophers", 0, "Which conference is home to Gophers basketball?", ["Big Ten", "Big East", "Big 12", "ACC"], "Minnesota is a founding member of the Big Ten.", "gophersHistory"],
+        ["gophers", 1, "In what year did Williams Arena open?", ["1928", "1948", "1968", "1988"], "The building opened in 1928 as the University of Minnesota Field House.", "gophers"],
+        ["gophers", 1, "Which former Gopher became a Celtics legend in the 1980s?", ["Kevin McHale", "Larry Bird", "Robert Parish", "Dennis Johnson"], "Kevin McHale starred at Minnesota before his Hall of Fame Celtics career.", "gophersHistory"],
+        ["gophers", 1, "Which Gopher was the first pick in the 1978 NBA draft?", ["Mychal Thompson", "Kevin McHale", "Trent Tucker", "Randy Breuer"], "Portland chose Minnesota center Mychal Thompson first overall in 1978.", "draft"],
+        ["gophers", 2, "Who coached Minnesota's 1972 Big Ten title team?", ["Bill Musselman", "Jim Dutcher", "Clem Haskins", "Tubby Smith"], "Bill Musselman led the Gophers to the 1972 Big Ten championship.", "gophersHistory"],
+        ["gophers", 2, "Who coached the Gophers to the 1982 Big Ten title?", ["Jim Dutcher", "Bill Musselman", "Clem Haskins", "Dan Monson"], "Jim Dutcher's 1981-82 Gophers won the Big Ten outright.", "gophersHistory"],
+        ["wolves", 0, "Which Timberwolf was nicknamed The Big Ticket?", ["Kevin Garnett", "Kevin Love", "Ricky Rubio", "Sam Cassell"], "The Big Ticket was Kevin Garnett, the face of the franchise for years.", "wolves"],
+        ["wolves", 0, "Where did the Timberwolves begin playing in 1990?", ["Target Center", "Williams Arena", "The Forum", "Met Center"], "Target Center became the Wolves' home in 1990.", "wolves"],
+        ["wolves", 0, "Which team drafted Anthony Edwards first in 2020?", ["Timberwolves", "Lakers", "Warriors", "Bulls"], "Minnesota selected Anthony Edwards with the first pick in 2020.", "wolves"],
+        ["wolves", 1, "What was Minnesota's first NBA season as the Timberwolves?", ["1989-90", "1979-80", "1994-95", "1999-2000"], "The Wolves began play in 1989, bringing the NBA back to Minnesota.", "wolves"],
+        ["wolves", 1, "Which Timberwolf won the NBA MVP award in 2004?", ["Kevin Garnett", "Latrell Sprewell", "Sam Cassell", "Wally Szczerbiak"], "Garnett won MVP as Minnesota reached the 2004 Western Conference Finals.", "wolves"],
+        ["wolves", 1, "Which club stopped the Wolves in the 2004 West finals?", ["Lakers", "Spurs", "Kings", "Mavericks"], "The Lakers defeated Minnesota in six games in the 2004 West finals.", "wolves"],
+        ["wolves", 2, "At what pick did Minnesota draft Kevin Garnett in 1995?", ["Fifth", "First", "Third", "Seventh"], "Minnesota took Garnett fifth overall, directly out of high school.", "wolves"],
+        ["wolves", 2, "Who had 31 points AND 31 rebounds on November 12, 2010?", ["Kevin Love", "Kevin Garnett", "Al Jefferson", "Nikola Pekovic"], "Kevin Love's 31-and-31 game came against the New York Knicks.", "wolves"],
+        ["vikings", 0, "What is the Vikings' famous rallying cry?", ["Skol!", "Who Dat!", "Go Pack Go!", "Bear Down!"], "Skol is the rallying cry of Vikings fans.", "vikings"],
+        ["vikings", 0, "Which sport do the Minnesota Vikings play?", ["Football", "Basketball", "Baseball", "Hockey"], "The Vikings are Minnesota's National Football League team.", "vikings"],
+        ["vikings", 0, "Which scrambling quarterback starred in the Vikings' first win?", ["Fran Tarkenton", "Joe Namath", "Bart Starr", "Johnny Unitas"], "Tarkenton threw four touchdowns and ran for another in the 1961 opener.", "vikings"],
+        ["vikings", 1, "Who became the Vikings' head coach in 1967?", ["Bud Grant", "Norm Van Brocklin", "Jerry Burns", "Denny Green"], "Bud Grant arrived in 1967 after coaching Winnipeg in the CFL.", "coaches"],
+        ["vikings", 1, "What year did the Vikings play their first regular-season game?", ["1961", "1951", "1967", "1971"], "Minnesota's first regular-season game was September 17, 1961.", "vikings"],
+        ["vikings", 1, "Which team did Minnesota beat in its first regular-season game?", ["Chicago Bears", "Green Bay Packers", "Detroit Lions", "Baltimore Colts"], "The Vikings beat Chicago 37-13 in their 1961 regular-season debut.", "vikings"],
+        ["vikings", 2, "Who was the Vikings' very first head coach?", ["Norm Van Brocklin", "Bud Grant", "Tom Landry", "Hank Stram"], "Norm Van Brocklin became Minnesota's first head coach in January 1961.", "coaches"],
+        ["vikings", 2, "Which Vikings defensive tackle won the 1971 NFL MVP?", ["Alan Page", "Carl Eller", "Jim Marshall", "Gary Larsen"], "Alan Page was the first defensive player to win the AP NFL MVP award.", "page"],
+        ["lakers", 0, "Which star guard played for the Lakers in 1967?", ["Jerry West", "Magic Johnson", "Kobe Bryant", "Steve Nash"], "Jerry West was a Lakers superstar long before the Showtime era.", "lakers67"],
+        ["lakers", 0, "Who was Jerry West's superstar forward teammate in 1967?", ["Elgin Baylor", "James Worthy", "LeBron James", "Jamaal Wilkes"], "Elgin Baylor and Jerry West anchored the Lakers in the 1960s.", "lakers67"],
+        ["lakers", 0, "Which arena became the Lakers' home in December 1967?", ["The Forum", "Staples Center", "Madison Square Garden", "Boston Garden"], "The Lakers began playing at The Forum on December 31, 1967.", "lakers68"],
+        ["lakers", 1, "Who coached the Lakers during the 1966-67 season?", ["Fred Schaus", "Pat Riley", "Phil Jackson", "Bill Sharman"], "Fred Schaus coached the Lakers in 1966-67 before moving to the front office.", "lakers67"],
+        ["lakers", 1, "Which team swept the Lakers out of the 1967 playoffs?", ["San Francisco Warriors", "Boston Celtics", "St. Louis Hawks", "Chicago Bulls"], "San Francisco swept Los Angeles 3-0 in the Western Division semifinals.", "lakers67"],
+        ["lakers", 1, "Who defeated the Lakers in the 1968 NBA Finals?", ["Boston Celtics", "New York Knicks", "Philadelphia 76ers", "Baltimore Bullets"], "Boston beat Los Angeles four games to two in the 1968 NBA Finals.", "lakers68"],
+        ["lakers", 2, "Where did the Lakers play home games in 1966-67?", ["LA Memorial Sports Arena", "The Forum", "Long Beach Arena", "San Diego Sports Arena"], "The LA Memorial Sports Arena was home before the move to The Forum.", "lakers67"],
+        ["lakers", 2, "Who took over as Lakers head coach for 1967-68?", ["Butch van Breda Kolff", "Joe Mullaney", "Bill Sharman", "Jack McKinney"], "Butch van Breda Kolff succeeded Fred Schaus and led LA to the 1968 Finals.", "lakers68"]
+      ];
+      const bank = rows.map(([team, level, prompt, choices, explanation, source], id) => ({
+        id, team, level, prompt, choices, answer: choices[0], explanation, source: sources[source]
+      }));
+      const teams = ["gophers", "wolves", "vikings", "lakers"];
+      const names = { gophers: "Golden Gophers basketball", wolves: "Minnesota Timberwolves", vikings: "Minnesota Vikings", lakers: "Lakers / circa 1967" };
+      const levels = ["Easy", "All-Star", "Legend"];
+      const length = 12;
+      function shuffle(items, random = Math.random) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+      function createGame(random = Math.random) {
+        const schedule = Array.from({ length: 3 }, () => shuffle(teams, random)).flat();
+        const state = { index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, level: 0, peak: 0, current: null, answered: false, used: [] };
+        function pick() {
+          const available = bank.filter(q => q.team === schedule[state.index] && !state.used.includes(q.id));
+          const distance = Math.min(...available.map(q => Math.abs(q.level - state.level)));
+          const question = shuffle(available.filter(q => Math.abs(q.level - state.level) === distance), random)[0];
+          if (!question) throw new Error("No unused question available.");
+          state.current = { ...question, choices: shuffle(question.choices, random) };
+          state.used.push(question.id);
+          state.peak = Math.max(state.peak, question.level);
+          state.answered = false;
+        }
+        pick();
+        return {
+          state,
+          answer(choice) {
+            if (state.answered) return null;
+            if (!state.current.choices.includes(choice)) throw new Error("Invalid answer choice.");
+            const correct = choice === state.current.answer;
+            const points = correct ? (state.current.level + 1) * 10 : 0;
+            state.answered = true;
+            state.score += points;
+            state.correct += Number(correct);
+            state.streak = correct ? state.streak + 1 : 0;
+            state.bestStreak = Math.max(state.bestStreak, state.streak);
+            state.level = Math.max(0, Math.min(2, state.level + (correct ? 1 : -1)));
+            return { correct, points };
+          },
+          next() {
+            if (!state.answered) throw new Error("Answer this question before continuing.");
+            if (state.index === length - 1) return false;
+            state.index++;
+            pick();
+            return true;
+          }
+        };
+      }
+      return { bank, teams, names, levels, length, createGame };
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      let game;
+      function show(id) {
+        for (const screen of ["welcome", "game", "results"]) $(screen).hidden = screen !== id;
+      }
+      function renderQuestion() {
+        const state = game.state;
+        const q = state.current;
+        $("score").textContent = state.score;
+        $("difficulty").textContent = SportsQuiz.levels[q.level];
+        $("streak").textContent = `${state.streak} in a row`;
+        $("question-number").textContent = `Question ${state.index + 1} of ${SportsQuiz.length}`;
+        $("points").textContent = `${(q.level + 1) * 10} points`;
+        $("progress").value = state.index;
+        $("category").textContent = SportsQuiz.names[q.team];
+        $("question").textContent = q.prompt;
+        $("feedback").replaceChildren();
+        $("next").hidden = true;
+        $("answers").replaceChildren(...q.choices.map((choice, index) => {
+          const button = document.createElement("button");
+          button.className = "answer";
+          button.type = "button";
+          const letter = document.createElement("span");
+          letter.className = "letter";
+          letter.setAttribute("aria-hidden", "true");
+          letter.textContent = `${index + 1}`;
+          const label = document.createElement("span");
+          label.textContent = choice;
+          button.append(letter, label);
+          button.addEventListener("click", () => answer(choice, index));
+          return button;
+        }));
+        $("question").focus({ preventScroll: true });
+      }
+      function answer(choice, index) {
+        const result = game.answer(choice);
+        if (!result) return;
+        const q = game.state.current;
+        [...$("answers").children].forEach((button, i) => {
+          button.disabled = true;
+          if (q.choices[i] === q.answer) {
+            button.classList.add("correct");
+            button.querySelector(".letter").textContent = "\u2713";
+            button.setAttribute("aria-label", `${q.choices[i]}, correct answer`);
+          } else if (i === index) {
+            button.classList.add("wrong");
+            button.querySelector(".letter").textContent = "\u00d7";
+            button.setAttribute("aria-label", `${q.choices[i]}, your answer, incorrect`);
+          }
+        });
+        const text = document.createElement("p");
+        const heading = document.createElement("strong");
+        heading.textContent = result.correct ? `Nice one, Bob! +${result.points}. ` : "Good try, Bob. ";
+        text.append(heading, q.explanation);
+        const source = document.createElement("a");
+        source.href = q.source;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "Check the history \u2197";
+        $("feedback").append(text, source);
+        $("score").textContent = game.state.score;
+        $("streak").textContent = `${game.state.streak} in a row`;
+        $("progress").value = game.state.index + 1;
+        $("next").textContent = game.state.index === SportsQuiz.length - 1 ? "See my score \u2192" : "Next question \u2192";
+        $("next").hidden = false;
+        $("next").focus({ preventScroll: true });
+      }
+      function start() {
+        game = SportsQuiz.createGame();
+        show("game");
+        renderQuestion();
+      }
+      $("start").addEventListener("click", start);
+      $("replay").addEventListener("click", start);
+      $("next").addEventListener("click", () => {
+        if (game.next()) return renderQuestion();
+        const s = game.state;
+        $("total-score").textContent = s.score;
+        $("total-correct").textContent = `${s.correct} / ${SportsQuiz.length}`;
+        $("best-streak").textContent = s.bestStreak;
+        $("peak").textContent = SportsQuiz.levels[s.peak];
+        $("result-title").textContent = s.correct === SportsQuiz.length ? "Perfect game, Bob!" : "Nice game, Bob!";
+        $("result-message").textContent = s.correct >= 9 ? "That's some serious sports knowledge. The crowd is on its feet!" : "A few old favorites, a few new facts. Ready for another shot?";
+        show("results");
+        $("result-title").focus({ preventScroll: true });
+      });
+      document.addEventListener("keydown", event => {
+        if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || $("game").hidden) return;
+        if (/^[1-4]$/.test(event.key) && !game.state.answered) {
+          event.preventDefault();
+          $("answers").children[Number(event.key) - 1].click();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "sports-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A relaxed, big-button sports trivia game made for Bob.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
