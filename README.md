@@ -23,6 +23,9 @@ A relaxed sports trivia game made for Bob, inspired by the format of
 - Compact portrait and landscape layouts designed to fit without scrolling.
   At extreme browser zoom or unusually small viewports, accessibility takes
   priority: content remains reachable rather than being clipped.
+- Mobile-first welcome screen: a two-column team grid, larger tiles, safe-area
+  spacing, and a full-width play button near the bottom. Wider screens expand
+  to four columns; short landscape screens use a compact layout.
 
 ## Run locally
 
