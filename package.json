@@ -4,6 +4,7 @@
   "private": true,
   "description": "A relaxed, big-button sports trivia game made for Bob.",
   "scripts": {
+    "build:pool": "node scripts\\build-question-pool.cjs",
     "test": "node --test"
   },
   "engines": {

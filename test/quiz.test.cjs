@@ -6,7 +6,11 @@ const { runInNewContext } = require("node:vm");
 
 const html = readFileSync(join(__dirname, "..", "index.html"), "utf8");
 const engine = html.match(/<script id="quiz-engine">([\s\S]*?)<\/script>/)[1];
-const quiz = runInNewContext(`${engine}\nSportsQuiz;`);
+const historyText = html.match(/<script id="quiz-history" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const history = JSON.parse(historyText);
+const quiz = runInNewContext(`${engine}\nSportsQuiz;`, {
+  document: { getElementById: () => ({ textContent: historyText }) }
+});
 
 function seededRandom(seed) {
   return () => {
@@ -24,6 +28,30 @@ test("question bank has unambiguous choices, sources, and all difficulty levels 
   }
   for (const team of quiz.teams) {
     assert.equal(new Set(quiz.bank.filter(q => q.team === team).map(q => q.level)).size, 3);
+  }
+});
+
+test("each team exceeds 500 unique questions with one archive question per distinct game", () => {
+  assert.equal(quiz.bank.length, 2080);
+  assert.equal(new Set(quiz.bank.map(q => q.id)).size, quiz.bank.length);
+  assert.equal(new Set(quiz.bank.map(q => q.prompt)).size, quiz.bank.length);
+  for (const team of quiz.teams) {
+    const questions = quiz.bank.filter(q => q.team === team);
+    assert.equal(questions.length, 520);
+    const archive = questions.filter(q => q.gameId);
+    assert.equal(new Set(archive.map(q => q.gameId)).size, 512);
+    assert.equal(new Set(history.games[team].map(g => g.date)).size, 512);
+    for (const q of archive) {
+      const game = history.games[team].find(g => g.id === q.gameId);
+      const expected = [game.opponent, String(game.scored), String(game.allowed),
+        String(Math.abs(game.scored - game.allowed))][q.questionType];
+      assert.equal(q.answer, expected);
+      assert.ok(q.explanation.includes(game.opponent));
+      assert.ok(q.explanation.includes(String(game.scored)));
+      assert.ok(q.explanation.includes(String(game.allowed)));
+      assert.ok(game.sourceLine >= 2);
+      if (team === "lakers") assert.match(game.date, /^196\d-/);
+    }
   }
 });
 
