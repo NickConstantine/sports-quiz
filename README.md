@@ -1,130 +1,105 @@
 # Bob's Sports Quiz
 
-A relaxed sports trivia game made for Bob, inspired by the format of
-[Lace's PNW Plant Quiz](https://nickconstantine.github.io/plant-quiz/).
+A relaxed, encouraging quiz about the people and stories behind Minnesota sports.
+Inspired by [Lace's PNW Plant Quiz](https://nickconstantine.github.io/plant-quiz/).
 
 **[Play the quiz](https://nickconstantine.github.io/sports-quiz/)**
 
-## The game
+## Round two: people, personalities, and pivotal moments
 
-- 12 questions per round: three each about Minnesota Golden Gophers men's
-  basketball, the Minnesota Timberwolves, the Minnesota Vikings, and the
-  Los Angeles Lakers of the 1960s.
-- **2,080 questions: 520 per team**, with shuffled choices and no repeated
-  questions in a round. Each team has eight introductory history questions and
-  512 additional archival questions, each based on a different game.
-- Adaptive difficulty: a correct answer moves the target up one level; an
-  incorrect answer moves it down. If that team's unused questions at the target
-  level run out, the closest available level is used.
-- Easy / All-Star / Legend questions earn 10 / 20 / 30 points respectively.
-  Wrong answers cost nothing. Peak difficulty means the hardest question shown.
-- Immediate explanations and source links, a final scoreboard, and replay.
-- No timer, sign-in, tracking, cookies, external assets, or saved personal data.
-- Big buttons, keyboard controls (1-4 to answer; Enter on the focused Next button),
-  screen-reader feedback, and automatic light/dark appearance.
-- Compact portrait and landscape layouts designed to fit without scrolling.
-  At extreme browser zoom or unusually small viewports, accessibility takes
-  priority: content remains reachable rather than being clipped.
-- Mobile-first welcome screen: a two-column team grid, larger tiles, safe-area
-  spacing, and a full-width play button near the bottom. Wider screens expand
-  to four columns; short landscape screens use a compact layout.
+The old bulk box-score questions have been replaced with **1,006 authored lore
+questions**. There are no randomly sampled game-score questions or generated
+numerical distractors.
 
-## Run locally
-
-Open `index.html` directly in a browser. Everything needed to play is in that
-single file, including the question bank. There is no build or installation.
-
-To run the game-logic tests, use Node.js 22+:
-
-```powershell
-node --test
-```
-
-The tests cover question integrity, balanced non-repeating rounds, adaptive
-difficulty, scoring, duplicate-answer protection, and replay initialization.
-
-## Editing
-
-The `quiz-engine` script in `index.html` contains the question bank and rules.
-Each question row contains the team, difficulty (0-2), prompt, four choices
-**with the correct answer first**, explanation, and source key. The game shuffles
-choices before showing them. Keep at least three questions per team so a round
-can always finish.
-
-Historical facts are linked to the University of Minnesota, Pro Football Hall of
-Fame, Vikings coaching history, Basketball Reference, and referenced team/season
-histories. All Lakers archive questions concern Los Angeles games played from
-1960 through 1969; the introductory Lakers questions focus on 1966-68.
-Team logos are embedded in the HTML, so they work offline without requests to
-third-party servers. Sources: ESPN's public CDN for the
-[Golden Gophers](https://a.espncdn.com/i/teamlogos/ncaa/500/135.png),
-[Timberwolves](https://a.espncdn.com/i/teamlogos/nba/500/min.png),
-[Vikings](https://a.espncdn.com/i/teamlogos/nfl/500/min.png), and
-[Lakers](https://a.espncdn.com/i/teamlogos/nba/500/lal.png).
-Team marks belong to their respective owners and identify the quiz's subjects;
-no affiliation or endorsement is implied. The Lakers tile uses their modern
-identification mark; its trivia still focuses on 1966-68.
-No player photos or copied question-bank text are included.
-This is an unofficial fan-made game, not affiliated with any team or league.
-
-## Expanded question pool and sources
-
-The expanded pool is **game-result trivia**, not 2,000 individually researched
-player biographies or milestones. Questions ask about opponents, points scored,
-points allowed, or victory/defeat margins. A given game contributes exactly one
-question, not multiple rewordings of the same fact. Numerical distractors are
-generated; correct answers and explanations are derived from recorded results.
-Opponent questions use other opponents from the same archived season.
-
-| Team | Questions | Archival coverage |
+| Team | Questions | Focus |
 | --- | ---: | --- |
-| Golden Gophers men's basketball | 520 | 1984-85 through 2021-22 NCAA seasons |
-| Timberwolves | 520 | 1989-90 through 2014-15 NBA seasons |
-| Vikings | 520 | 1970 through 2015 NFL seasons (including January 2016) |
-| Los Angeles Lakers | 520 | Games played October 1960 through December 1969 |
+| Golden Gophers men's basketball | 200 | Players, coaches, traditions, NCAA/NIT moments |
+| Minnesota Timberwolves | 200 | Personalities, nicknames, signature skills, playoff runs |
+| Minnesota Vikings | 201 | Legends, coaches, celebrations, postseason and memorable games |
+| Minneapolis Lakers | 200 | The original Minneapolis era, 1947-1960 |
+| Minnesota Twins | 205 | Players, managers, baseball lore, World Series memories |
 
-These are historical snapshots, not live feeds. Games are sampled across seasons
-to avoid concentrating on just a few years. Ties are excluded. College results
-describe games as played, including games later vacated; they do not imply that
-vacated wins or titles count in official records.
+The Lakers moved to Los Angeles in **1960**, not 1967. Their tile now uses the
+historic Minneapolis mark, and questions focus on that Minnesota chapter.
+College questions distinguish vacated accomplishments from official records.
 
-Data attribution and reproducibility:
+Each 12-question round includes:
 
-- [FiveThirtyEight Historical NBA Elo](https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/nba-elo),
-  with game information from Basketball Reference, licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  Changes: selected team/game facts, normalized dates and names, and original
-  question/distractor generation; Elo ratings are not used.
-- [NFL-ELO-Data by cabyrd4](https://github.com/cabyrd4/NFL-ELO-Data/tree/6155fb48a0db8183416cc089052b138ecade5937),
-  an archive of individual results collected from Pro Football Reference.
-- [Kaggle NCAA men's data mirror](https://github.com/joshmccoy2/NCAA_March_Madness/tree/32a76162645bb42795c4c8da8f5ac915c7563919):
-  compact results, team identifiers, and season calendars. NCAA DayNum values
-  are converted using the matching DayZero calendar, never guessed.
+- Every team at least twice; two randomly chosen teams appear a third time.
+- **Eight player/coach questions, two traditions/lore questions, and two pivotal
+  moments**, in shuffled order.
+- Four shuffled answer choices, no repeated question within a round, and
+  immediate explanations with supporting source links.
+- Adaptive difficulty: correct answers move the target up one level; other
+  answers ease it down. The closest unused difficulty for the team/topic is used.
+- Warm-up / All-Star / Legend questions earn 10 / 20 / 30 points for correct
+  answers. **No points are deducted.** The scoreboard remains an honest count of
+  points and correct answers; peak difficulty means the hardest question shown.
 
-The HTML's `quiz-history` JSON contains the selected source records, pinned
-upstream URLs, SHA-256 checksums, and original CSV row numbers. Each question
-also links to its NBA box score, NFL weekly results, or NCAA season schedule.
-No upstream question-bank text is copied.
+Every round ends with encouragement and a fan title: Sports Story Explorer,
+Hometown Enthusiast, Sports Aficionado, All-Star Storyteller, or Hall of Fame Fan.
+New discoveries are welcomed, correct answers celebrated, and streaks cheered.
+Only a genuinely perfect round is described as perfect.
 
-To reproduce the embedded pool (Node.js 22+, network access on the first run):
+## Mobile-first and offline
+
+Large answer buttons, a full-width play button on phones, safe-area spacing,
+compact landscape layouts, and automatic light/dark appearance. Content is never
+clipped to hide overflow; extreme zoom or unusually small viewports may scroll.
+
+Keyboard: 1-4 to answer; Enter on the focused Next button to continue.
+Feedback is announced to screen readers, and correct answers are marked with text
+as well as color.
+
+Open `index.html` directly in a browser. All questions, logos, styles, and scripts
+are embedded. No installation, runtime network requests, timer, sign-in, tracking,
+cookies, or saved personal data. Source links open only when selected.
+
+## Editing and validation
+
+Editable questions live in `questions/<team>.json`. Each question has a stable ID,
+difficulty (0-2), topic (`player`, `coach`, `lore`, `moment`), short prompt, four
+choices **with the correct answer first**, concise explanation, and source URL.
+Questions use original wording; sources support the underlying facts.
+
+Game selection, scoring, and celebration logic live in `scripts/quiz-engine.js`.
+After editing content or that engine, rebuild the self-contained HTML and test:
 
 ```powershell
 npm run build:pool
-node --test
+npm test
 ```
 
-The build caches downloads in the OS temporary directory, validates checksums,
-and replaces only the generated `quiz-history` JSON in `index.html`. An existing
-cache can be supplied with `npm run build:pool -- --cache "C:\path\to\cache"`.
-Raw CSV files are not needed to play and are not shipped with the site.
-The tests enforce the actual 520-per-team threshold, unique games/prompts,
-four distinct choices, answer derivation, the Lakers decade restriction,
-date/score normalization, and complete balanced rounds.
+Node.js 22+ is required for development, but not to play. The build has no external
+dependencies and needs no network. It validates at least 200 questions per team,
+unique IDs/prompts, four distinct choices, topic coverage, source URLs, and a
+minimum 65% player/coach focus per pool. It embeds the questions and engine into
+`index.html`; edit the source files rather than the generated script/data blocks.
+
+Tests check source/build parity, content integrity, all five teams in every round,
+the people-first topic mix, adaptive scoring, duplicate-answer protection,
+replay, and positive but honest celebrations at every possible result.
+
+## Sources and team marks
+
+Individual questions link to team/league histories and biographies, the Naismith
+and Pro Football Halls of Fame, the National Baseball Hall of Fame, SABR, Sports
+Reference, and historical encyclopedia entries. Links and relevant supporting
+pages were checked during curation; these are historical questions, not live feeds.
+
+Embedded identification marks:
+[Gophers](https://a.espncdn.com/i/teamlogos/ncaa/500/135.png),
+[Timberwolves](https://a.espncdn.com/i/teamlogos/nba/500/min.png),
+[Vikings](https://a.espncdn.com/i/teamlogos/nfl/500/min.png),
+[Twins](https://a.espncdn.com/i/teamlogos/mlb/500/min.png), and
+[historic Minneapolis Lakers](https://www.sportslogos.net/logos/view/ehdguza6e3dn3h2ay4cbulnpn/Minneapolis-Lakers-Logo/1948/Primary-Logo).
+Team marks belong to their respective owners. This is an unofficial fan-made game,
+not affiliated with or endorsed by any team or league. No player photos or
+third-party question-bank text are included.
 
 ## Publishing
 
-GitHub Pages serves the root of `main`, matching the simple static-site publishing
-approach of the reference quiz. Push changes to `main` to update the live game.
-The `.nojekyll` file disables unnecessary Jekyll processing.
+GitHub Pages serves the root of `main`. Rebuild and test, then push to `main` to
+update the game. `.nojekyll` disables unnecessary Jekyll processing.
 
 Theme previews: append `?scoutTheme=light` or `?scoutTheme=dark` to the URL.

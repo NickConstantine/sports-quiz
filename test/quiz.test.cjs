@@ -3,14 +3,17 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { runInNewContext } = require("node:vm");
+const { validatePool } = require("../scripts/build-question-pool.cjs");
 
-const html = readFileSync(join(__dirname, "..", "index.html"), "utf8");
+const root = join(__dirname, "..");
+const html = readFileSync(join(root, "index.html"), "utf8");
 const engine = html.match(/<script id="quiz-engine">([\s\S]*?)<\/script>/)[1];
-const historyText = html.match(/<script id="quiz-history" type="application\/json">([\s\S]*?)<\/script>/)[1];
-const history = JSON.parse(historyText);
+const bankText = html.match(/<script id="quiz-bank" type="application\/json">([\s\S]*?)<\/script>/)[1];
 const quiz = runInNewContext(`${engine}\nSportsQuiz;`, {
-  document: { getElementById: () => ({ textContent: historyText }) }
+  document: { getElementById: () => ({ textContent: bankText }) }
 });
+const sourceBank = Array.from(quiz.teams).flatMap(team =>
+  JSON.parse(readFileSync(join(root, "questions", `${team}.json`), "utf8")).map(q => ({ ...q, team })));
 
 function seededRandom(seed) {
   return () => {
@@ -19,80 +22,67 @@ function seededRandom(seed) {
   };
 }
 
-test("question bank has unambiguous choices, sources, and all difficulty levels per team", () => {
+test("shipped lore pool matches its editable sources and meets quality/size constraints", () => {
+  validatePool(sourceBank);
+  assert.deepEqual(JSON.parse(bankText), sourceBank);
+  assert.equal(engine.trim(), readFileSync(join(root, "scripts", "quiz-engine.js"), "utf8").trim());
   for (const q of quiz.bank) {
-    assert.equal(q.choices.length, 4);
-    assert.equal(new Set(q.choices).size, 4);
     assert.ok(q.choices.includes(q.answer));
-    assert.equal(new URL(q.source).protocol, "https:");
-  }
-  for (const team of quiz.teams) {
-    assert.equal(new Set(quiz.bank.filter(q => q.team === team).map(q => q.level)).size, 3);
+    assert.doesNotMatch(q.prompt, /how many points did the (?:Wolves|Vikings|Lakers|Gophers) (?:score|allow) vs\./i);
   }
 });
 
-test("each team exceeds 500 unique questions with one archive question per distinct game", () => {
-  assert.equal(quiz.bank.length, 2080);
-  assert.equal(new Set(quiz.bank.map(q => q.id)).size, quiz.bank.length);
-  assert.equal(new Set(quiz.bank.map(q => q.prompt)).size, quiz.bank.length);
-  for (const team of quiz.teams) {
-    const questions = quiz.bank.filter(q => q.team === team);
-    assert.equal(questions.length, 520);
-    const archive = questions.filter(q => q.gameId);
-    assert.equal(new Set(archive.map(q => q.gameId)).size, 512);
-    assert.equal(new Set(history.games[team].map(g => g.date)).size, 512);
-    for (const q of archive) {
-      const game = history.games[team].find(g => g.id === q.gameId);
-      const expected = [game.opponent, String(game.scored), String(game.allowed),
-        String(Math.abs(game.scored - game.allowed))][q.questionType];
-      assert.equal(q.answer, expected);
-      assert.ok(q.explanation.includes(game.opponent));
-      assert.ok(q.explanation.includes(String(game.scored)));
-      assert.ok(q.explanation.includes(String(game.allowed)));
-      assert.ok(game.sourceLine >= 2);
-      if (team === "lakers") assert.match(game.date, /^196\d-/);
-    }
-  }
+test("pool validator rejects duplicate facts-by-prompt and ambiguous choices", () => {
+  const duplicate = [...sourceBank, { ...sourceBank[0], id: "gophers-extra-id" }];
+  assert.throws(() => validatePool(duplicate), /duplicate question/);
+  const invalid = [{ ...sourceBank[0], choices: ["Same", "same", "Other", "Another"] }, ...sourceBank.slice(1)];
+  assert.throws(() => validatePool(invalid), /distinct choices/);
 });
 
-test("rounds stay balanced and unique across varied random seeds and answer patterns", () => {
-  for (let seed = 1; seed <= 120; seed++) {
+test("every round includes all five teams, eight people questions and two pivotal moments", () => {
+  const thirdAppearances = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
     const game = quiz.createGame(seededRandom(seed));
-    const seen = new Set();
-    const counts = {};
+    const seen = new Set(), counts = {}, topics = { person: 0, lore: 0, moment: 0 };
     for (let i = 0; i < quiz.length; i++) {
       const q = game.state.current;
       assert.ok(!seen.has(q.id));
       seen.add(q.id);
       counts[q.team] = (counts[q.team] || 0) + 1;
+      topics[["player", "coach"].includes(q.topic) ? "person" : q.topic]++;
       assert.equal(new Set(q.choices).size, 4);
-      const choice = (seed + i) % 3 ? q.answer : q.choices.find(c => c !== q.answer);
-      game.answer(choice);
+      game.answer((seed + i) % 3 ? q.answer : q.choices.find(c => c !== q.answer));
       assert.equal(game.next(), i < quiz.length - 1);
     }
-    assert.deepEqual(Object.values(counts), [3, 3, 3, 3]);
+    assert.deepEqual(Object.keys(counts).sort(), [...quiz.teams].sort());
+    assert.deepEqual(Object.values(counts).sort(), [2, 2, 2, 3, 3]);
+    assert.deepEqual(topics, { person: 8, lore: 2, moment: 2 });
+    for (const [team, count] of Object.entries(counts)) if (count === 3) thirdAppearances.add(team);
   }
+  assert.equal(thirdAppearances.size, 5);
 });
 
-test("scoring uses displayed difficulty, adjusts up and down, and ignores double answers", () => {
+test("scoring stays honest, never subtracts points, and ignores double answers", () => {
   const game = quiz.createGame(seededRandom(5));
   assert.throws(() => game.next(), /Answer this question/);
   assert.throws(() => game.answer("not a choice"), /Invalid answer/);
   assert.equal(game.state.answered, false);
-  assert.equal(game.answer(game.state.current.answer).points, 10);
+  const firstPoints = (game.state.current.level + 1) * 10;
+  assert.equal(game.answer(game.state.current.answer).points, firstPoints);
   assert.equal(game.state.level, 1);
   assert.equal(game.answer(game.state.current.answer), null);
-  assert.equal(game.state.score, 10);
+  assert.equal(game.state.score, firstPoints);
   game.next();
-  assert.equal(game.answer(game.state.current.answer).points, 20);
+  const nextPoints = (game.state.current.level + 1) * 10;
+  assert.equal(game.answer(game.state.current.answer).points, nextPoints);
   assert.equal(game.state.level, 2);
   game.next();
   const wrong = game.state.current.choices.find(c => c !== game.state.current.answer);
   assert.equal(game.answer(wrong).points, 0);
+  assert.equal(game.state.score, firstPoints + nextPoints);
   assert.equal(game.state.level, 1);
   assert.equal(game.state.streak, 0);
   assert.equal(game.state.bestStreak, 2);
-  assert.equal(game.state.peak, 2);
 });
 
 test("perfect and zero-score rounds finish cleanly and replay starts fresh", () => {
@@ -113,4 +103,20 @@ test("perfect and zero-score rounds finish cleanly and replay starts fresh", () 
   assert.equal(fresh.state.score, 0);
   assert.equal(fresh.state.index, 0);
   assert.equal(fresh.state.used.length, 1);
+});
+
+test("every score earns a warm fan title without falsely claiming a perfect game", () => {
+  const ranks = new Set();
+  for (let correct = 0; correct <= quiz.length; correct++) {
+    const result = quiz.celebration(correct);
+    assert.ok(result.rank.length > 0);
+    assert.match(result.message, /Bob/);
+    assert.doesNotMatch(`${result.message} ${result.title}`, /failed|poor|bad|try harder/i);
+    if (correct < quiz.length) assert.doesNotMatch(result.message, /perfect/i);
+    ranks.add(result.rank);
+  }
+  assert.equal(ranks.size, 5);
+  assert.match(quiz.feedback(true, 1, 3, 20), /3 straight.*\+20/);
+  assert.doesNotMatch(quiz.feedback(false, 0, 0, 0), /wrong|incorrect|lost|fail|perfect/i);
+  assert.throws(() => quiz.celebration(13), /Invalid/);
 });
