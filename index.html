@@ -93,10 +93,10 @@
     h1 { font-size: clamp(36px, 6vw, 64px); letter-spacing: -.05em; line-height: 1.05; margin: 0; }
     .accent { color: var(--cp-accent); }
     .lead { font-size: clamp(17px, 2.5vw, 21px); color: var(--cp-text-muted); max-width: 540px; line-height: 1.5; margin: 0; }
-    .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; gap: 10px; width: 100%; height: 100%; max-height: 280px; min-height: 0; }
-    .team { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; padding: 6px; font-weight: 700; font-size: clamp(16px, 4vw, 20px); }
+    .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; gap: 10px; width: 100%; height: 100%; max-height: 360px; min-height: 0; }
+    .team { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 56px; font-weight: 700; font-size: clamp(20px, 5.5vw, 26px); }
     .team:last-child { grid-column: 1 / -1; flex-direction: row; }
-    .team-logo { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+    .team-logo { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
     .team span { min-width: 0; max-width: 100%; line-height: 1.15; }
     .primary { min-height: 60px; padding: 12px 32px; border-radius: 10px; border: 2px solid var(--cp-accent); background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 750; font-size: 21px; }
     .primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
@@ -116,7 +116,7 @@
     h2 { font-size: clamp(26px, 3.5vw, 36px); line-height: 1.2; letter-spacing: -.025em; margin: 0; }
     h2:focus { outline: none; }
     .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-grow: 1; gap: 12px; }
-    .answer { min-height: 76px; display: flex; align-items: center; text-align: left; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 2px solid var(--cp-border); background: var(--cp-bg-elevated); color: var(--cp-text); font-size: 22px; font-weight: 650; line-height: 1.2; }
+    .answer { min-height: 76px; display: flex; align-items: center; text-align: left; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 2px solid var(--cp-border); background: var(--cp-bg-elevated); color: var(--cp-text); font-size: 28px; font-weight: 650; line-height: 1.2; }
     .answer:hover:not(:disabled) { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
     .answer:disabled { cursor: default; opacity: 1; }
     .answer.correct { border-color: var(--cp-success); background: var(--cp-surface-soft); }
@@ -138,7 +138,7 @@
       .teams { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 200px; }
       .team { flex-direction: column; }
       .team:last-child { grid-column: auto; flex-direction: column; }
-      .team-logo { width: 56px; height: 56px; }
+      .team-logo { width: 80px; height: 80px; }
       .welcome .primary { max-width: 640px; }
     }
     @media (max-width: 560px) {
@@ -146,7 +146,7 @@
       .app { gap: 10px; }
       .panel { padding: 20px; }
       .game { gap: 12px; }
-      .answer { min-height: 72px; font-size: 20px; padding: 10px; gap: 4px; }
+      .answer { min-height: 72px; font-size: 26px; padding: 10px; gap: 4px; }
       .letter { display: none; }
       .pills { gap: 4px; }
       .pill { padding: 6px 8px; font-size: 12px; }
@@ -168,7 +168,7 @@
       .stat { padding: 10px; }
     }
     @media (max-height: 760px) and (max-width: 559px) {
-      .answer { font-size: 18px; line-height: 1.15; padding: 8px; }
+      .answer { font-size: 24px; line-height: 1.15; padding: 8px; }
       h2 { font-size: 24px; line-height: 1.15; }
     }
     @media (max-height: 480px) and (min-width: 560px) {
@@ -181,11 +181,11 @@
       .teams { grid-template-columns: repeat(5, minmax(0, 1fr)); height: auto; gap: 6px; }
       .team { flex-direction: column; min-height: 44px; gap: 2px; }
       .team:last-child { grid-column: auto; flex-direction: column; }
-      .team-logo { width: 28px; height: 28px; }
+      .team-logo { width: 36px; height: 36px; }
       .results { gap: 8px; }
       h1 { font-size: 32px; }
       .lead { font-size: 16px; line-height: 1.25; max-width: 680px; }
-      .team { padding: 4px; font-size: 13px; }
+      .team { padding: 0; font-size: 16px; }
       .game { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; align-content: center; }
       .scoreboard, .progress-area { grid-column: 1 / -1; }
       .scoreboard { padding: 0; border: 0; }
@@ -194,7 +194,7 @@
       .question-block { grid-column: 1; grid-row: 3; justify-content: center; }
       h2 { font-size: 22px; }
       .answers { grid-column: 2; grid-row: 3 / 5; gap: 8px; align-content: center; }
-      .answer { min-height: 54px; font-size: 16px; padding: 6px; gap: 2px; }
+      .answer { min-height: 54px; font-size: 20px; padding: 6px; gap: 2px; }
       .letter { flex-basis: 18px; }
       .feedback { grid-column: 1; grid-row: 4; min-height: min-content; font-size: 14px; }
       .feedback:empty { min-height: 60px; }
@@ -208,8 +208,8 @@
       .results { gap: 10px; }
       .lead { font-size: 16px; line-height: 1.3; }
       .teams { gap: 8px; }
-      .team { padding: 6px 4px; font-size: 16px; }
-      .team-logo { width: 28px; height: 28px; }
+      .team { gap: 4px; font-size: 20px; }
+      .team-logo { width: 44px; height: 44px; }
       .panel { padding: 12px; }
       .game { gap: 6px; }
       .scoreboard { padding-bottom: 4px; }
@@ -218,7 +218,7 @@
       h2 { font-size: 21px; line-height: 1.15; }
       .category { font-size: 11px; }
       .answers { gap: 8px; }
-      .answer { min-height: 54px; font-size: 16px; padding: 8px 6px; }
+      .answer { min-height: 54px; font-size: 22px; padding: 8px 6px; }
       .feedback { min-height: 64px; font-size: 14px; line-height: 1.25; }
       .feedback a { font-size: 13px; }
       .primary { min-height: 48px; padding: 8px 20px; }
@@ -238,7 +238,7 @@
       .question-block { grid-row: 2; }
       .feedback { grid-row: 3; }
       .answers { grid-row: 2 / 4; grid-template-columns: 1fr; gap: 4px; }
-      .answer { min-height: 44px; padding: 4px 8px; font-size: 15px; line-height: 1.15; }
+      .answer { min-height: 44px; padding: 4px 8px; font-size: 18px; line-height: 1.15; }
     }
   </style>
 </head>
@@ -396,6 +396,20 @@ const SportsQuiz = (() => {
       function show(id) {
         for (const screen of ["welcome", "game", "results"]) $(screen).hidden = screen !== id;
       }
+      function fitAnswers() {
+        const buttons = [...$("answers").children];
+        if (!buttons.length) return;
+        buttons.forEach(button => button.style.removeProperty("font-size"));
+        const size = parseFloat(getComputedStyle(buttons[0]).fontSize);
+        const panel = $("game");
+        const bottom = panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom);
+        const footer = panel.querySelector(".game-footer");
+        // Keep the larger type unless a long answer would push Next off-screen.
+        for (let fontSize = size; fontSize > 16 && footer.getBoundingClientRect().bottom > bottom + 1; ) {
+          fontSize--;
+          buttons.forEach(button => { button.style.fontSize = `${fontSize}px`; });
+        }
+      }
       function renderQuestion() {
         const state = game.state;
         const q = state.current;
@@ -423,6 +437,7 @@ const SportsQuiz = (() => {
           button.addEventListener("click", () => answer(choice, index));
           return button;
         }));
+        fitAnswers();
         $("question").focus({ preventScroll: true });
       }
       function answer(choice, index) {
@@ -455,6 +470,7 @@ const SportsQuiz = (() => {
         $("progress").value = game.state.index + 1;
         $("next").textContent = game.state.index === SportsQuiz.length - 1 ? "See my score \u2192" : "Next question \u2192";
         $("next").hidden = false;
+        fitAnswers();
         $("next").focus({ preventScroll: true });
       }
       function start() {
@@ -464,6 +480,9 @@ const SportsQuiz = (() => {
       }
       $("start").addEventListener("click", start);
       $("replay").addEventListener("click", start);
+      window.addEventListener("resize", () => {
+        if (!$("game").hidden) fitAnswers();
+      });
       $("next").addEventListener("click", () => {
         if (game.next()) return renderQuestion();
         const s = game.state;
