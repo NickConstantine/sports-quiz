@@ -43,6 +43,11 @@ Only a genuinely perfect round is described as perfect.
 
 ## Mobile-first and offline
 
+Unboxed team logos identify the subjects without suggesting selectable filters.
+The home screen labels the historic Minneapolis team simply "Lakers".
+Question screens use the available height for larger answer buttons, with the
+scoreboard at the top and the Next action near the bottom.
+
 Large answer buttons, a full-width play button on phones, safe-area spacing,
 compact landscape layouts, and automatic light/dark appearance. Content is never
 clipped to hide overflow; extreme zoom or unusually small viewports may scroll.
